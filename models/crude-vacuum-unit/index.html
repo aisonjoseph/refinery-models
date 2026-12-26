@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Crude and vacuum unit | Refinery models</title>
+<meta name="description" content="Interactive 3D model of a refinery crude and vacuum distillation unit (CDU/VDU) sized for 10.5 MMTPA. Orbit the plant, click equipment for its duty and size, trace each oil stream through the piping, and cut the columns open to see trays and packing. Includes preheat exchangers, preflash drum, side strippers, naphtha stabiliser and product coolers. Bright daylight plant view with a side panel; also a process plant layout or digital mock-up.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf6,#171c1f);--ink:light-dark(#1b2226,#eceae3);--soft:light-dark(#5a6266,#a9b0b2);--rule:light-dark(#dcd9cf,#333b3f);--hi:#f2b705;--sky:light-dark(#cfe3ee,#26343d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;display:grid;grid-template:minmax(0,1fr)/360px minmax(0,1fr);overflow:hidden}
+aside{overflow-y:auto;padding:22px 20px 28px;grid-column:1;grid-row:1}
+main{position:relative;grid-column:2;grid-row:1;background:var(--sky);overflow:hidden}
+canvas{display:block;width:100%;height:100%;touch-action:none;outline-offset:-3px}
+h1{font:600 34px/1.05 "Barlow Condensed",Barlow,sans-serif;margin:0 0 8px}
+h2{font:600 21px/1.2 "Barlow Condensed",Barlow,sans-serif;margin:26px 0 8px}
+a{color:inherit;text-underline-offset:3px}a:focus-visible{outline:3px solid var(--hi);outline-offset:2px}.home{display:inline-flex;align-items:center;min-height:44px;margin:-10px 0 4px;font-weight:500}
+p{margin:0 0 10px}.soft{color:var(--soft);font-size:15px}
+button{font:500 15px/1.2 Barlow,system-ui,sans-serif;color:inherit;background:none;border:0;cursor:pointer;min-height:44px;padding:8px 12px;border-radius:4px}
+button:focus-visible,canvas:focus-visible{outline:3px solid var(--hi);outline-offset:1px}
+#streams button,#list button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:6px 8px}
+#streams i{flex:none;width:26px;height:10px;border-radius:5px}
+aside button:hover{background:var(--rule)}
+aside button[aria-pressed=true]{background:var(--hi);color:#1b2226}
+#list b{flex:none;width:84px;font:600 17px/1.2 "Barlow Condensed",sans-serif}
+#list h3{font-size:15px;font-weight:600;margin:14px 0 2px 8px;color:var(--soft)}
+#card{border-block:2px solid var(--ink);padding:14px 0 6px;margin-top:18px}
+#card h2{margin:0 0 6px;font-size:24px}
+dl{margin:0 0 8px;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);font-size:15px}
+dt,dd{margin:0;padding:5px 0;border-top:1px solid var(--rule)}dt{color:var(--soft)}
+#card nav{display:flex;gap:6px;margin-left:-12px}
+.bar{position:absolute;display:flex;gap:2px;background:var(--bg);border-radius:6px;padding:3px;box-shadow:0 2px 10px #0003}
+#views{top:14px;left:14px;max-width:calc(100% - 28px);overflow-x:auto}#views button{flex:none}
+#tools{bottom:14px;left:14px;max-width:calc(100% - 28px);overflow-x:auto}#tools button{flex:none}
+.bar button:hover{background:var(--rule)}.bar button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#labels button{position:absolute;left:0;top:0;min-height:0;padding:4px 8px;font:600 15px/1.1 "Barlow Condensed",sans-serif;background:var(--bg);border-bottom:3px solid var(--hi);border-radius:3px 3px 0 0;pointer-events:auto;white-space:nowrap;visibility:hidden}
+#labels button::before{content:"";position:absolute;inset:-9px -3px}
+#labels button.on{background:var(--hi);color:#1b2226}
+#msg{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:24px;font-size:18px;color:var(--ink)}
+@media(max-width:860px){body{grid-template:minmax(0,58fr) minmax(0,42fr)/minmax(0,1fr)}main{grid-column:1;grid-row:1}aside{grid-row:2;padding:14px 16px 24px}h1{font-size:32px}#streams{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}.bar{left:10px!important;max-width:calc(100% - 20px)!important}}
+</style></head><body>
+<main><canvas id="view" tabindex="0" aria-label="3D model of the crude and vacuum unit. Drag to orbit, scroll or pinch to zoom, right-drag or two fingers to pan."></canvas>
+<div id="labels"></div>
+<div class="bar" id="views" role="group" aria-label="Views"></div>
+<div class="bar" id="tools" role="group" aria-label="Display"><button id="t-cut" aria-pressed="false">Cut columns open</button><button id="t-flow" aria-pressed="false">Show flow</button><button id="t-lab" aria-pressed="true">Labels</button></div>
+<div id="msg">Building the plant…</div></main>
+<aside>
+<a class="home" href="../../">All refinery models</a>
+<h1>Crude and vacuum unit</h1>
+<p>Sized for 10.5 million tonnes of crude a year, about 210,000 barrels a day.</p>
+<p class="soft">Layout, sizes and conditions are estimates for a unit of this capacity, not design data from an actual plant. The vacuum section assumes 5 million tonnes a year of residue feed.</p>
+<section id="card" aria-live="polite"></section>
+<h2>Trace a stream</h2><div id="streams"></div>
+<h2>Equipment</h2><div id="list"></div>
+<h2>3D file</h2><p class="soft"><a href="crude-vacuum-unit.glb" download>Download the model as GLB</a> (15 MB), for Blender, Windows 3D Viewer and other 3D software.</p>
+</aside>
+<script type="importmap">{"imports":{"three":"../../vendor/three/three.module.min.js","three/addons/":"../../vendor/three/addons/"}}</script>
+<script type="module">
+const $ = i => document.getElementById(i);
+const fail = t => { $('msg').hidden = false; $('msg').style.display = 'grid'; $('msg').textContent = t; };
+try {
+  const THREE = await import('three');
+  const { OrbitControls } = await import('three/addons/controls/OrbitControls.js');
+  const { RoomEnvironment } = await import('three/addons/environments/RoomEnvironment.js');
+  const { buildPlant, STREAMS } = await import('./plant.js');
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const canvas = $('view'), main = canvas.parentElement;
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+  renderer.localClippingEnabled = true; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(38, 1, 1, 900);
+  scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), .04).texture;
+  const hemi = new THREE.HemisphereLight(0xdcecf5, 0xa89b80, .9), sun = new THREE.DirectionalLight(0xfff1d8, 2.6);
+  sun.position.set(-70, 110, 90); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -.0004; sun.shadow.normalBias = .12;
+  Object.assign(sun.shadow.camera, { left: -105, right: 105, top: 95, bottom: -95, near: 10, far: 300 });
+  scene.add(hemi, sun);
+  const plant = buildPlant(), { equipment, materials: M } = plant; scene.add(plant.root);
+  scene.fog = new THREE.Fog(0, 260, 620);
+  const land = new THREE.Mesh(new THREE.CircleGeometry(700, 48).rotateX(-Math.PI / 2).translate(0, -.36, 0), new THREE.MeshStandardMaterial({ color: 0x9aa57c, roughness: 1 })); land.receiveShadow = true; scene.add(land);
+
+  // theme: daylight or dusk
+  const dark = matchMedia('(prefers-color-scheme: dark)');
+  const theme = () => { const t = document.documentElement.dataset.theme, d = t ? t === 'dark' : dark.matches, c = d ? 0x26343d : 0xcfe3ee;
+    scene.background = new THREE.Color(c); land.material.color.set(d ? 0x4a5442 : 0x9aa57c); scene.fog.color.set(c); sun.intensity = d ? 1.7 : 2.6; sun.color.set(d ? 0xffc890 : 0xfff1d8); hemi.intensity = d ? .45 : .9; scene.environmentIntensity = d ? .32 : .5; renderer.toneMappingExposure = d ? .85 : 1; dirty = true; };
+
+  const controls = new OrbitControls(camera, canvas); controls.maxPolarAngle = 1.54; controls.minDistance = 6; controls.maxDistance = 330; controls.enableDamping = true; controls.dampingFactor = .12;
+  let dirty = true, anim = null; controls.addEventListener('change', () => dirty = true); controls.addEventListener('start', () => anim = null);
+  const VIEWS = {
+    'Whole unit': [[-3, 17, -4], [50, 66, 122], 114], 'Atmospheric': [[-22, 25, -16], [22, 24, 74], 70], 'Vacuum': [[36, 24, -16], [-14, 24, 74], 66],
+    'Preheat': [[-15, 5, 16], [-22, 34, 60], 38], 'Strippers': [[-3, 15, -18], [34, 26, -60], 36], 'Stabiliser': [[25, 15, 24], [26, 20, 74], 44], 'Coolers': [[36, 8, 12], [26, 40, 74], 34],
+    'Heaters': [[-44, 30, -30], [50, 22, 72], 74], 'Plot plan': [[0, 0, -3], [0, 200, 1], 100],
+  };
+  // r = half-width that must stay in frame, so a narrow window backs the camera off
+  function fly(target, dir, r, now) {
+    const t = new THREE.Vector3(...target), hf = Math.tan(camera.fov * Math.PI / 360), dist = Math.min(320, Math.max(r / (hf * camera.aspect) * .8, r * .62 / hf));
+    const p = t.clone().add(new THREE.Vector3(...dir).normalize().multiplyScalar(dist));
+    if (now || still.matches) { controls.target.copy(t); camera.position.copy(p); controls.update(); dirty = true; return; }
+    anim = { t0: performance.now(), a: camera.position.clone(), b: p, c: controls.target.clone(), d: t };
+  }
+  let view = 'Whole unit';
+  $('views').innerHTML = Object.keys(VIEWS).map(v => `<button aria-pressed="${v === view}">${v}</button>`).join('');
+  const pickView = v => { view = v; for (const b of $('views').children) b.setAttribute('aria-pressed', b.textContent === v); };
+  $('views').onclick = e => { const b = e.target.closest('button'); if (b) { pickView(b.textContent); fly(...VIEWS[view]); } };
+
+  // equipment: list in process order, card, highlight
+  const order = ['P-101', 'E-101', 'E-102', 'E-103', 'E-104', 'D-101', 'P-102', 'E-105', 'E-106', 'E-107', 'V-103', 'P-110', 'E-108', 'E-109', 'E-110',
+    'H-101', 'C-101', 'AC-101', 'V-101', 'P-103', 'P-106', 'P-105', 'C-102', 'P-107', 'C-103', 'P-108', 'C-104', 'P-109', 'P-104', 'E-301', 'C-301', 'E-302', 'E-303', 'V-301', 'P-301', 'E-304',
+    'H-201', 'C-201', 'J-201', 'P-201', 'P-204', 'P-203', 'P-202', 'AC-102', 'E-111', 'AC-103', 'E-112', 'AC-104', 'E-113', 'AC-105', 'E-202', 'E-201', 'E-203', 'Rack', 'V-102', 'Substation'];
+  const groups = ['Feed and preheat', 'Atmospheric section', 'Naphtha stabiliser', 'Vacuum section', 'Product cooling', 'Shared'];
+  const seq = groups.flatMap(g => order.filter(t => equipment[t].group === g));
+  $('list').innerHTML = groups.map(g => `<h3>${g}</h3>` + seq.filter(t => equipment[t].group === g).map(t => `<button data-t="${t}" aria-pressed="false">${equipment[t].name === t || t.length > 7 || t === 'Rack' ? '' : `<b>${t}</b>`}<span>${equipment[t].name}</span></button>`).join('')).join('');
+  $('labels').innerHTML = seq.map(t => `<button data-t="${t}" tabindex="-1">${equipment[t].short || (t.length > 7 ? equipment[t].name : t)}</button>`).join('');
+  const first = ['C-101', 'C-201', 'C-301', 'H-101', 'H-201', 'C-103', 'C-102', 'C-104', 'E-107', 'D-101', 'AC-103', 'V-103'], rank = e => e.minor ? 99 : first.includes(e.tag) ? first.indexOf(e.tag) : 50;
+  const labels = [...$('labels').children].map(el => ({ el, e: equipment[el.dataset.t], v: new THREE.Vector3() })).sort((a, b) => rank(a.e) - rank(b.e));
+  let sel = null; const glow = new Map();
+  function select(tag, move = true) {
+    sel?.node.traverse(o => { if (glow.has(o)) o.material = glow.get(o); }); glow.clear();
+    sel = equipment[tag];
+    sel.node.traverse(o => { if (o.isMesh) { glow.set(o, o.material); o.material = o.material.clone(); o.material.emissive.set(0xf2b705); o.material.emissiveIntensity = .28; } });
+    document.querySelectorAll('[data-t]').forEach(b => { b.classList.toggle('on', b.dataset.t === tag); if (b.hasAttribute('aria-pressed')) b.setAttribute('aria-pressed', b.dataset.t === tag); });
+    card(); if (move) { pickView(''); const d = camera.position.clone().sub(controls.target); d.y = Math.max(d.y, d.length() * .22); fly(sel.center, d.toArray(), sel.size * .8); } dirty = true;
+  }
+  function card() {
+    $('card').innerHTML = `<h2>${sel.tag.length > 7 || sel.tag === 'Rack' ? '' : sel.tag + ' '}${sel.name}</h2><p>${sel.text}</p><dl>${sel.data.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl><nav><button id="prev">Previous</button><button id="next">Next in process order</button></nav>`;
+    const go = d => { select(seq[(seq.indexOf(sel.tag) + d + seq.length) % seq.length]); }; $('prev').onclick = () => { go(-1); $('prev').focus(); }; $('next').onclick = () => { go(1); $('next').focus(); };
+  }
+  const click = e => { const b = e.target.closest('[data-t]'); if (b) select(b.dataset.t); }; $('list').onclick = $('labels').onclick = click;
+
+  // streams
+  let stream = null, flow = false;
+  $('streams').innerHTML = Object.entries(STREAMS).map(([k, s]) => `<button data-s="${k}" aria-pressed="false" title="${s.path}"><i style="background:#${s.color.toString(16).padStart(6, '0')};box-shadow:0 0 0 1px var(--rule)"></i>${s.name}</button>`).join('') + '<p class="soft" id="path" aria-live="polite" style="padding:6px 8px;margin:0;grid-column:1/-1"></p>';
+  const beads = {}; const ball = new THREE.SphereGeometry(1, 12, 8), m4 = new THREE.Matrix4();
+  for (const k in STREAMS) {
+    const mat = new THREE.MeshBasicMaterial({ color: new THREE.Color(STREAMS[k].color).lerp(new THREE.Color(0xffffff), .55) }), runs = plant.paths.filter(p => p.stream === k && !p.local).map(p => { const cum = [0]; for (let i = 1; i < p.line.length; i++) cum.push(cum[i - 1] + p.line[i].distanceTo(p.line[i - 1])); const L = cum.at(-1); return { ...p, cum, L, n: Math.max(1, Math.round(L / 5)) }; });
+    const mesh = new THREE.InstancedMesh(ball, mat, runs.reduce((a, r) => a + r.n, 0)); mesh.frustumCulled = false; mesh.visible = false; scene.add(mesh); beads[k] = { mesh, runs };
+  }
+  const q = new THREE.Vector3();
+  function moveBeads(t) { for (const k in beads) { const { mesh, runs } = beads[k]; if (!mesh.visible) continue; let i = 0;
+    for (const r of runs) for (let j = 0; j < r.n; j++) { const s = ((j / r.n) * r.L + t * 5) % r.L; let a = 1; while (a < r.cum.length - 1 && r.cum[a] < s) a++; q.lerpVectors(r.line[a - 1], r.line[a], (s - r.cum[a - 1]) / Math.max(1e-4, r.cum[a] - r.cum[a - 1])); const w = r.r * 1.12 + .14; m4.makeScale(w, w, w).setPosition(q); mesh.setMatrixAt(i++, m4); }
+    mesh.instanceMatrix.needsUpdate = true; } }
+  function showStreams() {
+    for (const k in STREAMS) { const m = M['p_' + k], off = stream && stream !== k; m.transparent = !!off; m.opacity = off ? .12 : 1; m.depthWrite = !off; m.emissive.set(stream === k ? STREAMS[k].color : 0); m.emissiveIntensity = .35; m.needsUpdate = true; beads[k].mesh.visible = stream ? stream === k : flow; }
+    document.querySelectorAll('[data-s]').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === stream)); $('path').textContent = stream ? STREAMS[stream].path + '.' : ''; moveBeads(clock); dirty = true;
+  }
+  $('streams').onclick = e => { const b = e.target.closest('[data-s]'); if (b) { stream = stream === b.dataset.s ? null : b.dataset.s; showStreams(); } };
+
+  // tools
+  const press = (id, on) => $(id).setAttribute('aria-pressed', on);
+  let cut = false, lab = true; plant.internals.visible = false;
+  $('t-cut').onclick = () => { cut = !cut; press('t-cut', cut); plant.internals.visible = cut; if (sel) select(sel.tag, false);
+    for (const t of ['C-101', 'C-102', 'C-103', 'C-104', 'C-201', 'C-301']) { const plane = new THREE.Plane(new THREE.Vector3(0, 0, -1), equipment[t].center[2]); equipment[t].node.traverse(o => { if (o.isMesh && [M.shell, M.band].includes(glow.get(o) || o.material)) { const own = (glow.get(o) || o.material).clone(); own.clippingPlanes = cut ? [plane] : null; own.name = 'cut'; o.userData.base ??= glow.get(o) || o.material; const base = cut ? own : o.userData.base; if (glow.has(o)) { glow.set(o, base); o.material = base.clone(); o.material.clippingPlanes = base.clippingPlanes; o.material.emissive.set(0xf2b705); o.material.emissiveIntensity = .28; } else o.material = base; } else if (o.isMesh && o.userData.base && !cut) { if (glow.has(o)) glow.set(o, o.userData.base); else o.material = o.userData.base; o.material.clippingPlanes = null; } }); }
+    renderer.shadowMap.needsUpdate = true; dirty = true; };
+  $('t-flow').onclick = () => { flow = !flow; press('t-flow', flow); showStreams(); };
+  $('t-lab').onclick = () => { lab = !lab; press('t-lab', lab); $('labels').style.display = lab ? '' : 'none'; dirty = true; };
+
+  // picking
+  const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(); let down = null;
+  canvas.addEventListener('pointerdown', e => down = [e.clientX, e.clientY]);
+  canvas.addEventListener('pointerup', e => { if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return;
+    const r = canvas.getBoundingClientRect(); ptr.set((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2); ray.setFromCamera(ptr, camera);
+    for (const h of ray.intersectObject(plant.root, true)) { let o = h.object; if (!plant.internals.visible && o.parent.parent === plant.internals) continue; while (o && !o.userData.tag && !o.userData.stream && !o.userData.site) o = o.parent; if (!o || o.userData.site) return;
+      if (o.userData.tag) return select(o.userData.tag, false); if (stream && stream !== o.userData.stream) continue; stream = o.userData.stream; return showStreams(); } });
+  canvas.addEventListener('keydown', e => { const s = { ArrowLeft: [-.12, 0], ArrowRight: [.12, 0], ArrowUp: [0, -.08], ArrowDown: [0, .08] }[e.key], z = { '+': .88, '=': .88, '-': 1.14 }[e.key]; if (!s && !z) return; e.preventDefault(); anim = null;
+    const d = camera.position.clone().sub(controls.target), sp = new THREE.Spherical().setFromVector3(d); if (s) { sp.theta += s[0]; sp.phi = Math.min(1.54, Math.max(.05, sp.phi + s[1])); } else sp.radius *= z; camera.position.copy(controls.target).add(d.setFromSpherical(sp)); dirty = true; });
+
+  function placeLabels(w, h) {
+    const used = [];
+    for (const l of [...labels].sort((a, b) => (b.e === sel) - (a.e === sel))) {
+      l.v.set(...l.e.label); const near = l.v.distanceTo(camera.position) < 58; l.v.project(camera); const bw = l.w ??= l.el.offsetWidth, x = (l.v.x + 1) / 2 * w - bw / 2, y = (1 - l.v.y) / 2 * h - 26;
+      const show = l.v.z < 1 && x > 4 && x + bw < w - 4 && y > 68 && y < h - 96 && (near || !l.e.minor || l.e === sel) && !used.some(u => x < u[1] + 6 && x + bw > u[0] - 6 && Math.abs(y - u[2]) < 32);
+      if (show) used.push([x, x + bw, y]); l.el.style.visibility = show ? 'visible' : 'hidden'; if (show) l.el.style.transform = `translate(${x}px,${y}px)`;
+    }
+  }
+  const ro = new ResizeObserver(() => { const w = main.clientWidth, h = main.clientHeight; if (!w || !h) return; renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); if (view) fly(...VIEWS[view], true); dirty = true; });
+  let clock = 0, last = performance.now();
+  function frame(now) {
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    if (anim) { const k = Math.min(1, (now - anim.t0) / 900), s = k * k * (3 - 2 * k); camera.position.lerpVectors(anim.a, anim.b, s); controls.target.lerpVectors(anim.c, anim.d, s); if (k === 1) anim = null; dirty = true; }
+    controls.update();
+    if ((flow || stream) && !still.matches) { clock += dt; moveBeads(clock); dirty = true; }
+    if (dirty) { dirty = false; renderer.render(scene, camera); if (lab) placeLabels(main.clientWidth, main.clientHeight); }
+  }
+  theme(); dark.addEventListener('change', theme); const themeWatch = new MutationObserver(theme); themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  document.fonts?.ready.then(() => { labels.forEach(l => l.w = undefined); dirty = true; });
+  select('C-101', false); ro.observe(main); renderer.shadowMap.needsUpdate = true;
+  window.__t = { frame, fly, VIEWS, renderer };
+  $('msg').style.display = 'none'; if (!window.__still) renderer.setAnimationLoop(frame);
+} catch (err) { console.error(err); fail('The 3D view could not start. It needs WebGL and a connection to load its library. Try reloading, or open it in another browser.'); }
+</script></body></html>

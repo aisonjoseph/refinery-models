@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Refinery models</title>
+<meta name="description" content="Interactive 3D models of refinery process units. Open a unit to orbit the plant, inspect each piece of equipment and trace the streams through the piping.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf6,#171c1f);--ink:light-dark(#1b2226,#eceae3);--soft:light-dark(#5a6266,#a9b0b2);--rule:light-dark(#dcd9cf,#333b3f);--hi:#f2b705}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Barlow,system-ui,sans-serif}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:600;line-height:1.05;margin:0}
+header{position:relative;height:clamp(420px,66vh,720px);background:#cfe3ee url(assets/hero.jpg) 50% 60%/cover;color:#1b2226}
+header div,main,footer{padding-inline:max(16px,5vw,calc(50vw - 620px))}
+header div{padding-top:clamp(24px,5vh,56px)}
+h1{font-size:clamp(44px,6vw,72px)}
+header p{margin:10px 0 0;max-width:15em;font-size:19px;line-height:1.4}
+main{padding-block:clamp(32px,5vw,64px)}
+h2{font-size:32px}
+article{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(20px,3vw,44px);margin-top:24px;padding-top:24px;border-top:2px solid var(--ink)}
+article img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover}
+h3{font-size:30px}
+dl{margin:18px 0 22px}dl div{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:12px;padding:7px 0;border-top:1px solid var(--rule);font-size:16px}
+dt{color:var(--soft)}dd{margin:0}
+article p{margin:10px 0 0}
+a{color:inherit;text-underline-offset:3px}a:focus-visible{outline:3px solid var(--hi);outline-offset:3px}
+nav{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center}nav a{min-height:44px;display:inline-flex;align-items:center;font-weight:500}
+.open{background:var(--hi);color:#1b2226;padding:0 20px;border-radius:4px;text-decoration:none}.open:hover{background:#ffcb2b}
+.more,footer{color:var(--soft)}.more{margin:32px 0 0;padding-top:20px;border-top:1px solid var(--rule)}
+footer{padding-bottom:40px;font-size:15px}footer p{margin:0;max-width:44em}
+@media(max-width:760px){article{grid-template-columns:minmax(0,1fr)}header{height:min(74vh,560px);background-position:62% 100%;background-size:auto 78%;background-repeat:no-repeat}}
+</style></head><body>
+<header><div><h1>Refinery models</h1><p>Interactive 3D models of refinery process units.</p></div></header>
+<main><h2>Process units</h2><div id="units"><noscript><p><a href="models/crude-vacuum-unit/">Crude and vacuum unit</a></p></noscript></div>
+<p class="more">Models of other process units will be added here.</p></main>
+<footer><p>For presentations and training, not for engineering design.</p></footer>
+<script type="module">
+// The list comes from models.json: see README.md for how to add a unit.
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const box = document.getElementById('units');
+try {
+  const res = await fetch('models.json'); if (!res.ok) throw new Error(res.status);
+  for (const m of await res.json()) {
+    const base = `models/${m.folder}/`;
+    box.append(el('article', {},
+      el('a', { href: base }, el('img', { src: base + 'preview.jpg', alt: `Open the 3D model: ${m.name}`, width: 1200, height: 800 })),
+      el('div', {}, el('h3', { textContent: m.name }), el('p', { textContent: m.summary }),
+        el('dl', {}, ...m.facts.map(([k, v]) => el('div', {}, el('dt', { textContent: k }), el('dd', { textContent: v })))),
+        el('nav', {}, el('a', { href: base, className: 'open', textContent: 'Open 3D model' }), ...(m.glb ? [el('a', { href: base + m.glb, download: '', textContent: 'Download GLB file' })] : [])))));
+  }
+} catch (e) { console.error(e); box.append(el('p', { textContent: 'The list of models could not load. Try reloading the page.' })); }
+</script></body></html>

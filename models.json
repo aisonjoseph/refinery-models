@@ -1,0 +1,12 @@
+[
+  {
+    "name": "Crude and vacuum unit",
+    "folder": "crude-vacuum-unit",
+    "summary": "Crude is heated, split into products in the atmospheric column, and its residue split again under vacuum. The model includes the preheat train, desalters, side strippers, naphtha stabiliser and product coolers.",
+    "facts": [
+      ["Crude capacity", "10.5 million tonnes a year"],
+      ["Basis", "Layout, sizes and conditions are estimates"]
+    ],
+    "glb": "crude-vacuum-unit.glb"
+  }
+]
